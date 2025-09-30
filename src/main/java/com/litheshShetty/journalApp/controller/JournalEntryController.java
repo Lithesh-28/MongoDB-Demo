@@ -1,0 +1,52 @@
+package com.litheshShetty.journalApp.controller;
+
+import com.litheshShetty.journalApp.entity.JournalEntry;
+import com.litheshShetty.journalApp.service.JournalEntryService;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+@RestController
+@RequestMapping("/journals")
+public class JournalEntryController {
+
+    @Autowired
+    private JournalEntryService journalEntryService;
+
+    @GetMapping("/all")
+    public List<JournalEntry> getAll(){
+        return journalEntryService.getAll();
+    }
+
+    @PostMapping("/add")
+    public JournalEntry createEntry(@RequestBody JournalEntry myEntry){
+        myEntry.setDate(LocalDateTime.now());
+        journalEntryService.saveEntry(myEntry);
+        return myEntry;
+    }
+
+    @GetMapping("/id/{myId}")
+    public JournalEntry getById(@PathVariable ObjectId myId){
+        return journalEntryService.getById(myId).orElse(null);
+    }
+
+    @DeleteMapping("/id/{myId}")
+    public boolean deleteEntry(@PathVariable ObjectId myId){
+        journalEntryService.deleteById(myId);
+        return true;
+    }
+
+    @PutMapping("/id/{myId}")
+    public JournalEntry updateEntry(@PathVariable ObjectId myId, @RequestBody JournalEntry newEntry){
+        JournalEntry old = journalEntryService.getById(myId).orElse(null);
+        if (old!=null){
+            old.setTitle(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : old.getTitle());
+            old.setContent(newEntry.getContent() != null && !newEntry.getContent().isEmpty() ? newEntry.getContent() : old.getContent());
+        }
+        journalEntryService.saveEntry(old);
+        return old;
+    }
+}
